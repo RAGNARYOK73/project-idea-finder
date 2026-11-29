@@ -42,13 +42,23 @@
 
 ```text
 Репозиторий: https://github.com/RAGNARYOK73/project-idea-finder
-Ветка: lab5
-Pull Request: https://github.com/RAGNARYOK73/project-idea-finder/pull/5
-Образ: ragnaryok/project-idea-finder:0.0.5
+Ветка: lab6
+Pull Request: https://github.com/RAGNARYOK73/project-idea-finder/pull/6
+Образ: ragnaryok/project-idea-finder:0.0.6
 Страница образа: https://hub.docker.com/r/ragnaryok/project-idea-finder
 
 git clone -b lab5 https://github.com/RAGNARYOK73/project-idea-finder
 cd project-idea-finder
+docker compose up -d
+
+git checkout lab6
+docker compose run --rm -e BACKUP_FILE=pre-upgrade.sql backup
+docker compose up -d
+
+docker compose run --rm backup
+docker compose down -v
+docker compose up -d db
+docker compose run --rm restore
 docker compose up -d
 ```
 
