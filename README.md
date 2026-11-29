@@ -34,11 +34,14 @@
 
 ```text
 Репозиторий: https://github.com/RAGNARYOK73/project-idea-finder
-Pull Request: https://github.com/RAGNARYOK73/project-idea-finder/pull/2
-Образ: https://hub.docker.com/r/ragnaryok/project-idea-finder
+Ветка: lab3
+Pull Request: https://github.com/RAGNARYOK73/project-idea-finder/pull/3
+Образ: ragnaryok/project-idea-finder:0.0.3
+Страница образа: https://hub.docker.com/r/ragnaryok/project-idea-finder
 
-docker pull ragnaryok/project-idea-finder:0.0.2
-docker run --rm -p 8080:8080 ragnaryok/project-idea-finder:0.0.2
+git clone -b lab3 https://github.com/RAGNARYOK73/project-idea-finder
+cd project-idea-finder
+docker compose up -d
 ```
 
 Страница открывается по адресу `http://localhost:8080`.
