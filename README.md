@@ -32,11 +32,11 @@
 
 ```text
 Репозиторий: https://github.com/RAGNARYOK73/project-idea-finder
-Pull Request: https://github.com/RAGNARYOK73/project-idea-finder/pull/1
+Pull Request: https://github.com/RAGNARYOK73/project-idea-finder/pull/2
 Образ: https://hub.docker.com/r/ragnaryok/project-idea-finder
 
-docker pull ragnaryok/project-idea-finder:0.0.1
-docker run --rm -p 8080:8080 ragnaryok/project-idea-finder:0.0.1
+docker pull ragnaryok/project-idea-finder:0.0.2
+docker run --rm -p 8080:8080 ragnaryok/project-idea-finder:0.0.2
 ```
 
 Страница открывается по адресу `http://localhost:8080`.
