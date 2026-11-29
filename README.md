@@ -9,12 +9,15 @@
 - Проверка анкеты на сервере. При пропуске обязательного ответа приложение показывает причину отказа.
 - Подбор и сравнение трёх идей при подключённой Ollama. Для каждой идеи есть описание, связь с ответами и первый шаг. Подбор можно расширить или уточнить.
 - Внутреннее уведомление после сохранения анкеты. Из уведомления можно открыть запись и отметить сообщение прочитанным.
+- Выбор срока реализации проекта. Срок показан в истории и карточке и учитывается при подборе идей.
 
 ## Правила анкеты
 
 Цель, текущий интерес и предпочтительное занятие обязательны. Остальные ответы заполняются по желанию. Текстовые поля ограничены 400 символами. С версии `0.0.3` анкеты, ответы и подборки хранятся в PostgreSQL. На новом томе список пуст.
 
 При каждом успешном сохранении создаётся одно новое уведомление. Уведомление связано с конкретной анкетой и остаётся в истории после прочтения.
+
+Для анкет до выхода версии `0.0.6` срок по умолчанию — «Гибкий». Новая анкета позволяет выбрать срок из предложенных вариантов.
 
 ## Выбор платформы
 
@@ -33,18 +36,29 @@
 | PostgreSQL | `16` | Постоянно хранит анкеты и связанные ответы в томе `dbdata`. |
 | SQLAlchemy и Psycopg | `2.0.58` и `3.3.9` | Выполняют запросы и транзакции PostgreSQL. |
 | Bootstrap | `5.3.9` | Оформляет серверные страницы. CSS поставляется внутри образа. |
+| Alembic | `1.20.1` | Применяет миграции PostgreSQL при запуске версии `0.0.6`. |
 
 ## Запуск
 
 ```text
 Репозиторий: https://github.com/RAGNARYOK73/project-idea-finder
-Ветка: lab5
-Pull Request: https://github.com/RAGNARYOK73/project-idea-finder/pull/5
-Образ: ragnaryok/project-idea-finder:0.0.5
+Ветка: lab6
+Pull Request: https://github.com/RAGNARYOK73/project-idea-finder/pull/6
+Образ: ragnaryok/project-idea-finder:0.0.6
 Страница образа: https://hub.docker.com/r/ragnaryok/project-idea-finder
 
 git clone -b lab5 https://github.com/RAGNARYOK73/project-idea-finder
 cd project-idea-finder
+docker compose up -d
+
+git checkout lab6
+docker compose run --rm -e BACKUP_FILE=pre-upgrade.sql backup
+docker compose up -d
+
+docker compose run --rm backup
+docker compose down -v
+docker compose up -d db
+docker compose run --rm restore
 docker compose up -d
 ```
 
@@ -58,6 +72,16 @@ docker compose up -d
 docker compose down
 docker compose up -d
 ```
+
+## Резервная копия и восстановление
+
+Команда `docker compose run --rm backup` сохраняет базу в `backup/app.sql`. Перед обновлением с версии `0.0.5` блок запуска делает отдельную копию `backup/pre-upgrade.sql`. Команда `docker compose run --rm restore` восстанавливает обычную копию. Для восстановления предрелизной копии на чистом томе передай `-e BACKUP_FILE=pre-upgrade.sql` сервису `restore`, затем переключись на `lab5` и запусти Compose.
+
+Команда `docker compose down -v` в сценарии восстановления удаляет текущую базу. Применяй её только после успешного создания копии.
+
+## Версии
+
+[Журнал изменений](CHANGELOG.md)
 
 ## Запуск из исходников на Windows
 

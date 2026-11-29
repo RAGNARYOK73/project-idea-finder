@@ -2,7 +2,7 @@ import json
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
-from surveys import ACTIVITIES, GOALS
+from surveys import ACTIVITIES, GOALS, TIMEFRAMES
 
 MODEL = "qwen3.5:4b"
 IDEA_FIELDS = ("title", "description", "reason", "next_step")
@@ -34,6 +34,7 @@ def generate_ideas(base_url, survey, direction):
     profile = dict(survey.answers)
     profile["activity"] = ACTIVITIES[profile["activity"]][0]
     profile["goal"] = GOALS[survey.goal]
+    profile["timeframe"] = TIMEFRAMES[survey.timeframe]
     if survey.ideas:
         profile["previous_ideas"] = [idea["title"] for idea in survey.ideas]
 

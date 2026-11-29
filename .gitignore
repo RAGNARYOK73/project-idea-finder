@@ -1,5 +1,6 @@
 /.venv/
 /Исходники/
 /Отчёты/
+/backup/
 __pycache__/
 *.py[cod]

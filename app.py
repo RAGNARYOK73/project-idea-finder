@@ -4,18 +4,18 @@ from flask import Flask, abort, redirect, render_template, request, url_for
 
 from database import PostgresStore
 from ideas import generate_ideas, ModelError
-from surveys import ANSWER_FIELDS, GOALS, ACTIVITIES, read_answers
+from surveys import ANSWER_FIELDS, GOALS, ACTIVITIES, TIMEFRAMES, read_answers
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 24_000
-APP_VERSION = "0.0.5"
+APP_VERSION = "0.0.6"
 store = PostgresStore(os.environ["DATABASE_URL"])
 ollama_url = os.getenv("OLLAMA_URL", "").strip().rstrip("/")
 
 
 @app.context_processor
 def page_context():
-    return {"version": APP_VERSION, "goals": GOALS, "activities": ACTIVITIES}
+    return {"version": APP_VERSION, "goals": GOALS, "activities": ACTIVITIES, "timeframes": TIMEFRAMES}
 
 
 @app.get("/")
@@ -30,10 +30,10 @@ def new_survey():
 
 @app.post("/surveys/new")
 def save_survey():
-    goal, answers, errors = read_answers(request.form)
+    goal, answers, timeframe, errors = read_answers(request.form)
     if errors:
         return redirect(url_for("survey_error", reason=errors), code=303)
-    survey = store.create(goal, answers)
+    survey = store.create(goal, answers, timeframe)
     return redirect(url_for("survey_detail", survey_id=survey.id), code=303)
 
 
@@ -86,6 +86,7 @@ def survey_error():
         "interests": "Укажите, какие темы интересуют вас сейчас.",
         "activity": "Выберите занятие, которое вам ближе.",
         "length": "Сократите текстовые ответы до 400 символов.",
+        "timeframe": "Выберите один из предложенных сроков реализации.",
     }
     reasons = [messages[key] for key in dict.fromkeys(request.args.getlist("reason")) if key in messages]
     return render_template("survey_error.html", reasons=reasons or [messages["goal"]]), 422
