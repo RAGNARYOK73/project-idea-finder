@@ -2,13 +2,14 @@ import os
 
 from flask import Flask, abort, redirect, render_template, request, url_for
 
+from database import PostgresStore
 from ideas import generate_ideas, ModelError
-from surveys import ANSWER_FIELDS, GOALS, ACTIVITIES, SurveyStore, read_answers
+from surveys import ANSWER_FIELDS, GOALS, ACTIVITIES, read_answers
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 24_000
-APP_VERSION = "0.0.2"
-store = SurveyStore()
+APP_VERSION = "0.0.3"
+store = PostgresStore(os.environ["DATABASE_URL"])
 ollama_url = os.getenv("OLLAMA_URL", "").strip().rstrip("/")
 
 

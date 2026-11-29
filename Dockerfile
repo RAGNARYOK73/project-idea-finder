@@ -8,7 +8,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN python -m pip install --no-cache-dir -r requirements.txt
 
-COPY app.py surveys.py ideas.py ./
+COPY app.py database.py surveys.py ideas.py ./
 COPY templates/ templates/
 COPY static/ static/
 

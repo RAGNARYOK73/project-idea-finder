@@ -39,16 +39,32 @@ check_rejection() {
 }
 
 cleanup() {
-    docker rm -f "$container_name" >/dev/null 2>&1 || true
+    if (( LAB == 2 )); then
+        docker rm -f "$container_name" >/dev/null 2>&1 || true
+    else
+        docker compose down -v
+    fi
 }
 trap cleanup EXIT
 
-docker run --rm -d --name "$container_name" -p 8080:8080 "$IMAGE"
+if (( LAB == 2 )); then
+    docker run --rm -d --name "$container_name" -p 8080:8080 "$IMAGE"
+else
+    docker pull postgres:16
+    docker compose up -d --pull never
+fi
 wait_app "0.0.$LAB"
 curl -fsS "$base/surveys" | grep -F 'Список пока пуст'
+if (( LAB >= 3 )); then capture empty /surveys; fi
 created=$(submit_survey)
 [[ "$created" == "$base/surveys/1" ]]
 curl -fsS "$created" | grep -F 'Анкета сохранена'
 curl -fsS "$base/surveys" | grep -F "$sample"
-capture success "${created#"$base"}"
+if (( LAB == 3 )); then
+    docker compose down
+    docker compose up -d --pull never
+    wait_app 0.0.3
+    curl -fsS "$base/surveys" | grep -F "$sample"
+fi
+if (( LAB == 2 )); then capture success "${created#"$base"}"; else capture success /surveys; fi
 check_rejection
