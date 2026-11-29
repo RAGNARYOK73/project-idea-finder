@@ -38,19 +38,6 @@ jobs:
           grep -Fq 'Разработка продолжается' <<< "$page"
           curl --fail --silent --show-error --output /dev/null http://localhost:8080/static/style.css
 
-      - name: Capture the page served from Docker
-        if: matrix.platform == 'linux/amd64'
-        run: |
-          google-chrome --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars \
-            --window-size=1440,900 --screenshot="$RUNNER_TEMP/lab1-page.png" http://localhost:8080/
-
-      - uses: actions/upload-artifact@v6
-        if: matrix.platform == 'linux/amd64'
-        with:
-          name: lab1-page
-          path: ${{ runner.temp }}/lab1-page.png
-          if-no-files-found: error
-
   publish:
     if: github.ref == 'refs/tags/lab1-v0.0.1'
     needs: verify
@@ -84,3 +71,17 @@ jobs:
             [.manifests[].platform | select(.os == "linux") | .architecture]
             | (index("amd64") != null and index("arm64") != null)'
           docker pull "$IMAGE"
+
+      - name: Run and capture the published image
+        run: |
+          docker run --rm -d --name project-idea-finder -p 8080:8080 "$IMAGE"
+          curl --fail --silent --show-error --retry 15 --retry-all-errors --retry-delay 1 --max-time 5 \
+            --output /dev/null http://localhost:8080/
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars \
+            --window-size=1440,900 --screenshot="$RUNNER_TEMP/lab1-page.png" http://localhost:8080/
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: lab1-page
+          path: ${{ runner.temp }}/lab1-page.png
+          if-no-files-found: error
