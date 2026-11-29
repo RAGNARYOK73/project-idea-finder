@@ -38,12 +38,12 @@
 
 ```text
 Репозиторий: https://github.com/RAGNARYOK73/project-idea-finder
-Ветка: lab4
-Pull Request: https://github.com/RAGNARYOK73/project-idea-finder/pull/4
-Образ: ragnaryok/project-idea-finder:0.0.4
+Ветка: lab5
+Pull Request: https://github.com/RAGNARYOK73/project-idea-finder/pull/5
+Образ: ragnaryok/project-idea-finder:0.0.5
 Страница образа: https://hub.docker.com/r/ragnaryok/project-idea-finder
 
-git clone -b lab4 https://github.com/RAGNARYOK73/project-idea-finder
+git clone -b lab5 https://github.com/RAGNARYOK73/project-idea-finder
 cd project-idea-finder
 docker compose up -d
 ```
