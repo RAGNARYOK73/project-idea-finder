@@ -85,7 +85,6 @@ jobs:
     env:
       LAB: ${{ matrix.lab }}
       IMAGE: ragnaryok/project-idea-finder:0.0.${{ matrix.lab }}
-      SCREENSHOTS: ${{ runner.temp }}/startup-lab-${{ matrix.lab }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -94,6 +93,8 @@ jobs:
 
       - name: Check the startup scenario on the released image
         shell: bash
+        env:
+          SCREENSHOTS: ${{ runner.temp }}/startup-lab-${{ matrix.lab }}
         run: |
           docker pull "$IMAGE"
           checkout=$(mktemp -d)
@@ -104,5 +105,5 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: startup-lab-${{ matrix.lab }}
-          path: ${{ env.SCREENSHOTS }}/*.png
+          path: ${{ runner.temp }}/startup-lab-${{ matrix.lab }}/*.png
           if-no-files-found: error
