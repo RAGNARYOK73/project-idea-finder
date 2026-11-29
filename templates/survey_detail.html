@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Анкета №{{ survey.id }} · Подбор проектных идей{% endblock %}
+{% block content %}
+<section class="panel">
+    <h1>Анкета №{{ survey.id }}</h1>
+    <p class="notice" role="status">Анкета сохранена</p>
+    <dl class="answers">
+        <dt>Цель проекта</dt><dd>{{ goals[survey.goal] }}</dd>
+        <dt>Предпочтительное занятие</dt><dd>{{ activities[survey.answers.activity][0] }}</dd>
+        {% for key, field in answer_fields.items() if key in survey.answers %}
+        <dt>{{ field[0] }}</dt><dd>{{ survey.answers[key] }}</dd>
+        {% endfor %}
+    </dl>
+    <a href="{{ url_for('survey_history') }}">Все сохранённые анкеты</a>
+</section>
+{% if model_enabled or survey.ideas %}
+<section class="panel">
+    <h2>Проектные идеи</h2>
+    {% if model_error %}<p class="notice error" role="alert">{{ model_error }}</p>{% endif %}
+    {% if survey.ideas %}
+    <div class="table-scroll">
+        <table class="compare">
+            <thead><tr><th scope="col">Идея</th><th scope="col">Почему подходит</th><th scope="col">Первый шаг</th></tr></thead>
+            <tbody>
+                {% for idea in survey.ideas %}
+                <tr><td><strong>{{ idea.title }}</strong><p>{{ idea.description }}</p></td><td>{{ idea.reason }}</td><td>{{ idea.next_step }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+    {% if model_enabled %}
+    <form class="actions" method="post">
+        {% if survey.ideas %}
+        <button class="button" type="submit" name="direction" value="broader">Показать другие направления</button>
+        <button class="button" type="submit" name="direction" value="closer">Уточнить похожие идеи</button>
+        {% else %}
+        <button class="button" type="submit" name="direction" value="initial">Подобрать идеи</button>
+        {% endif %}
+    </form>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

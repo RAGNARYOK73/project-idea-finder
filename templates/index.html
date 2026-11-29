@@ -1,24 +1,13 @@
-<!doctype html>
-<html lang="ru">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Подбор проектных идей</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-    <main class="cover">
-        <header class="cover-intro">
-            <h1>Подбор проектных идей</h1>
-            <p class="description">
-                Персональный подбор идей для ВКР, стартапа и других проектов
-                с учётом ваших интересов, опыта и целей.
-            </p>
-        </header>
-        <footer class="cover-meta">
-            <p class="version">Версия {{ version }}</p>
-            <p class="status">Разработка продолжается</p>
-        </footer>
-    </main>
-</body>
-</html>
+{% extends "base.html" %}
+{% block content %}
+<section class="cover">
+    <header class="cover-intro">
+        <h1>Подбор проектных идей</h1>
+        <p class="description">Персональный подбор идей для ВКР, стартапа и других проектов с учётом интересов, опыта и целей.</p>
+    </header>
+    <div class="cover-meta">
+        <a class="button" href="{{ url_for('new_survey') }}">Начать анкету</a>
+        <a class="cover-link" href="{{ url_for('survey_history') }}">Открыть сохранённые анкеты</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Новая анкета · Подбор проектных идей{% endblock %}
+{% block content %}
+<section class="panel form-panel">
+    <h1>Новая анкета</h1>
+    <form id="survey-form" method="post" action="{{ url_for('save_survey') }}" novalidate>
+        <fieldset>
+            <legend>Для чего нужна идея?</legend>
+            <div class="choices">
+                {% for value, label in goals.items() %}
+                <label><input type="radio" name="goal" value="{{ value }}" required> {{ label }}</label>
+                {% endfor %}
+            </div>
+        </fieldset>
+        <label for="interests">{{ answer_fields.interests[0] }}</label>
+        <textarea id="interests" name="interests" rows="2" maxlength="400" placeholder="{{ answer_fields.interests[1] }}" required></textarea>
+        <fieldset>
+            <legend>Чем хотелось бы заниматься?</legend>
+            <div class="choices">
+                {% for value, activity in activities.items() %}
+                <label><input type="radio" name="activity" value="{{ value }}" data-question="{{ activity[1] }}" required> {{ activity[0] }}</label>
+                {% endfor %}
+            </div>
+        </fieldset>
+        {% for key in ["detail", "experience", "past", "own_idea"] %}
+        <label for="{{ key }}">{{ answer_fields[key][0] }} <small>Необязательно</small></label>
+        <textarea id="{{ key }}" name="{{ key }}" rows="2" maxlength="400" placeholder="{{ answer_fields[key][1] }}"></textarea>
+        {% endfor %}
+        <button class="button" type="submit">Сохранить анкету</button>
+    </form>
+</section>
+<script src="{{ url_for('static', filename='survey.js') }}"></script>
+{% endblock %}
