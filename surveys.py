@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 GOALS = {"study": "ВКР или учебная работа", "startup": "Стартап", "other": "Другой проект", "unsure": "Пока ищу направление"}
+TIMEFRAMES = {"flexible": "Гибкий", "month": "До месяца", "term": "До конца семестра", "long": "Дольше семестра"}
 ACTIVITIES = {
     "research": ("Исследовать", "Что тебе особенно нравится выяснять или наблюдать?"),
     "make": ("Создавать", "Что тебе нравится делать своими руками или с помощью инструментов?"),
@@ -24,10 +25,12 @@ class Survey:
     answers: dict
     created_at: datetime
     ideas: tuple = ()
+    timeframe: str = "flexible"
 
 
 def read_answers(form):
     goal = form.get("goal", "")
+    timeframe = form.get("timeframe", "flexible")
     answers = {key: form.get(key, "").strip() for key in ANSWER_FIELDS}
     answers["activity"] = form.get("activity", "")
     errors = []
@@ -39,4 +42,6 @@ def read_answers(form):
         errors.append("activity")
     if any(len(value) > 400 for value in answers.values()):
         errors.append("length")
-    return goal, {key: value for key, value in answers.items() if value}, errors
+    if timeframe not in TIMEFRAMES:
+        errors.append("timeframe")
+    return goal, {key: value for key, value in answers.items() if value}, timeframe, errors

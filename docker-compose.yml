@@ -1,8 +1,18 @@
 name: mispisit-sitdikov
 
+x-maintenance: &maintenance
+  image: postgres:16
+  profiles: ["tools"]
+  environment:
+    PGPASSWORD: app
+  volumes: ["./backup:/backup"]
+  depends_on:
+    db:
+      condition: service_healthy
+
 services:
   app:
-    image: ragnaryok/project-idea-finder:0.0.5
+    image: ragnaryok/project-idea-finder:0.0.6
     ports: ["8080:8080"]
     environment:
       DATABASE_URL: postgresql+psycopg://app:app@db:5432/app
@@ -22,6 +32,25 @@ services:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "app", "-d", "app"]
       interval: 2s
       retries: 20
+
+  backup:
+    <<: *maintenance
+    command:
+      - sh
+      - -ec
+      - |
+        file="/backup/$${BACKUP_FILE:-app.sql}"
+        pg_dump -h db -U app -d app --clean --if-exists -f "$$file.tmp"
+        mv "$$file.tmp" "$$file"
+
+  restore:
+    <<: *maintenance
+    command:
+      - sh
+      - -ec
+      - |
+        psql -h db -U app -d app -v ON_ERROR_STOP=1 --single-transaction \
+          -f "/backup/$${BACKUP_FILE:-app.sql}"
 
 volumes:
   dbdata:

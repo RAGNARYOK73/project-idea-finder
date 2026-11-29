@@ -9,6 +9,7 @@
         <li class="list-group-item">
             <a href="{{ url_for('survey_detail', survey_id=survey.id) }}">{{ survey.answers.interests }}</a>
             <span>{{ goals[survey.goal] }} · {{ activities[survey.answers.activity][0] }} · <time datetime="{{ survey.created_at.isoformat() }}">{{ survey.created_at.strftime('%d.%m.%Y') }}</time></span>
+            <span>Срок реализации: {{ timeframes[survey.timeframe] }}</span>
         </li>
         {% endfor %}
     </ul>

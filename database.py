@@ -1,6 +1,7 @@
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, MetaData, String, Table, Text, create_engine, func, select
 from sqlalchemy.dialects.postgresql import JSONB
 
+from migration import migrate
 from surveys import Survey
 
 metadata = MetaData()
@@ -10,6 +11,7 @@ survey_table = Table(
     Column("goal", String(30), nullable=False),
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
     Column("ideas", JSONB, nullable=False, server_default="[]"),
+    Column("timeframe", String(20), nullable=False, server_default="flexible"),
 )
 answer_table = Table(
     "survey_answers", metadata,
@@ -30,19 +32,19 @@ event_table = Table(
 class PostgresStore:
     def __init__(self, database_url):
         self.engine = create_engine(database_url, pool_pre_ping=True)
-        metadata.create_all(self.engine)
+        migrate(self.engine)
 
-    def create(self, goal, answers):
+    def create(self, goal, answers, timeframe):
         with self.engine.begin() as connection:
             row = connection.execute(
-                survey_table.insert().values(goal=goal).returning(survey_table)
+                survey_table.insert().values(goal=goal, timeframe=timeframe).returning(survey_table)
             ).mappings().one()
             connection.execute(answer_table.insert(), [
                 {"survey_id": row["id"], "question": key, "answer": value}
                 for key, value in answers.items()
             ])
             connection.execute(event_table.insert().values(survey_id=row["id"], kind="survey_saved"))
-            return Survey(row["id"], row["goal"], answers, row["created_at"])
+            return Survey(row["id"], row["goal"], answers, row["created_at"], timeframe=row["timeframe"])
 
     def list(self):
         return self._read(self._query().order_by(survey_table.c.id.desc()))
@@ -75,7 +77,7 @@ class PostgresStore:
     def _read(self, query):
         with self.engine.connect() as connection:
             return [
-                Survey(row.id, row.goal, row.answers, row.created_at, tuple(row.ideas))
+                Survey(row.id, row.goal, row.answers, row.created_at, tuple(row.ideas), row.timeframe)
                 for row in connection.execute(query)
             ]
 

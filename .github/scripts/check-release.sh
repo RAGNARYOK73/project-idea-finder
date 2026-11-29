@@ -4,6 +4,7 @@ set -euo pipefail
 base=http://localhost:8080
 sample='Фотонаблюдения за городской природой'
 container_name=project-idea-finder-check
+export COMPOSE_PROJECT_NAME="mispisit-ci-${GITHUB_RUN_ID:?}-${GITHUB_RUN_ATTEMPT:?}"
 
 capture() {
     if [[ "${CAPTURE:-0}" == 1 ]]; then
@@ -47,6 +48,55 @@ cleanup() {
     fi
 }
 trap cleanup EXIT
+
+check_upgrade() {
+    local legacy created
+    legacy="$RUNNER_TEMP/lab5-compose.yml"
+    git show refs/remotes/origin/lab5:docker-compose.yml > "$legacy"
+    docker pull postgres:16
+    docker pull ragnaryok/project-idea-finder:0.0.5
+    docker compose -f "$legacy" up -d --pull never
+    wait_app 0.0.5
+    created=$(submit_survey)
+    [[ "$created" == "$base/surveys/1" ]]
+    curl -fsS "$base/notifications" | grep -F 'Анкета №1 сохранена'
+    docker compose run --rm -e BACKUP_FILE=pre-upgrade.sql backup
+    test -s backup/pre-upgrade.sql
+    docker compose up -d --pull never
+    wait_app 0.0.6
+    curl -fsS "$base/surveys/new" | grep -F 'Срок реализации'
+    curl -fsS "$base/surveys" | grep -F 'Срок реализации: Гибкий'
+    curl -fsS "$created" | grep -F "$sample"
+    capture upgraded /surveys
+    docker compose run --rm backup
+    test -s backup/app.sql
+    docker compose down -v
+    docker compose up -d --pull never db
+    docker compose run --rm restore
+    docker compose up -d --pull never
+    wait_app 0.0.6
+    curl -fsS "$base/surveys" | grep -F 'Срок реализации: Гибкий'
+    curl -fsS "$created" | grep -F "$sample"
+    curl -fsS "$base/notifications" | grep -F 'Анкета №1 сохранена'
+    capture restored /surveys
+    docker compose exec -T db psql -U app -d app -Atc 'SELECT version_num FROM alembic_version' | grep -Fx '0002_timeframe'
+    check_rejection
+    docker compose down -v
+    docker compose up -d --pull never
+    wait_app 0.0.6
+    curl -fsS "$base/surveys" | grep -F 'Список пока пуст'
+    local fresh
+    fresh=$(curl -sS --data-urlencode 'goal=startup' --data-urlencode 'activity=make' \
+        --data-urlencode 'interests=Новый проект' --data-urlencode 'timeframe=month' \
+        "$base/surveys/new" -o /dev/null -w '%{redirect_url}')
+    [[ "$fresh" == "$base/surveys/1" ]]
+    curl -fsS "$fresh" | grep -F 'До месяца'
+}
+
+if (( LAB == 6 )); then
+    check_upgrade
+    exit 0
+fi
 
 if (( LAB == 2 )); then
     docker run --rm -d --name "$container_name" -p 8080:8080 "$IMAGE"

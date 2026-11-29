@@ -6,6 +6,7 @@
     <p class="notice alert alert-success" role="status">Анкета сохранена</p>
     <dl class="answers">
         <dt>Цель проекта</dt><dd>{{ goals[survey.goal] }}</dd>
+        <dt>Срок реализации</dt><dd>{{ timeframes[survey.timeframe] }}</dd>
         <dt>Предпочтительное занятие</dt><dd>{{ activities[survey.answers.activity][0] }}</dd>
         {% for key, field in answer_fields.items() if key in survey.answers %}
         <dt>{{ field[0] }}</dt><dd>{{ survey.answers[key] }}</dd>

@@ -13,6 +13,10 @@
                 {% endfor %}
             </div>
         </fieldset>
+        <label for="timeframe">Срок реализации</label>
+        <select class="form-select" id="timeframe" name="timeframe">
+            {% for value, label in timeframes.items() %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+        </select>
         <label for="interests">{{ answer_fields.interests[0] }}</label>
         <textarea class="form-control" id="interests" name="interests" rows="2" maxlength="400" placeholder="{{ answer_fields.interests[1] }}" required></textarea>
         <fieldset>
