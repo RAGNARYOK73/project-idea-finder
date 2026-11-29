@@ -342,6 +342,11 @@ a:not(.button):not(.cover-link) {
     padding-inline-start: 2.125rem;
 }
 
+.survey-list .notification-new {
+    color: #275b38;
+    font-weight: 650;
+}
+
 @media (max-width: 38rem) {
     .site-header .version {
         margin-inline-start: 0;

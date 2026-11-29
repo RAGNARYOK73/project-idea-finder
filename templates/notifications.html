@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Уведомления · Подбор проектных идей{% endblock %}
+{% block content %}
+<section class="panel">
+    <h1 class="display-title">Уведомления</h1>
+    {% if events %}
+    <ul class="survey-list list-group">
+        {% for event in events %}
+        <li class="list-group-item">
+            <a href="{{ url_for('survey_detail', survey_id=event.survey_id) }}">Анкета №{{ event.survey_id }} сохранена</a>
+            <span>{{ event.interests }} · <time datetime="{{ event.created_at.isoformat() }}">{{ event.created_at.strftime('%d.%m.%Y %H:%M') }} UTC</time></span>
+            {% if event.read_at %}
+            <span>Прочитано</span>
+            {% else %}
+            <span class="notification-new">Новое</span>
+            <form method="post" action="{{ url_for('mark_notification_read', event_id=event.id) }}">
+                <button class="btn btn-outline-success btn-sm" type="submit">Отметить прочитанным</button>
+            </form>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-state alert">Уведомлений пока нет. После сохранения анкеты здесь появится сообщение.</p>
+    {% endif %}
+</section>
+{% endblock %}

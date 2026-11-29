@@ -8,10 +8,13 @@
 - Просмотр сохранённых анкет и отдельных ответов.
 - Проверка анкеты на сервере. При пропуске обязательного ответа приложение показывает причину отказа.
 - Подбор и сравнение трёх идей при подключённой Ollama. Для каждой идеи есть описание, связь с ответами и первый шаг. Подбор можно расширить или уточнить.
+- Внутреннее уведомление после сохранения анкеты. Из уведомления можно открыть запись и отметить сообщение прочитанным.
 
 ## Правила анкеты
 
 Цель, текущий интерес и предпочтительное занятие обязательны. Остальные ответы заполняются по желанию. Текстовые поля ограничены 400 символами. С версии `0.0.3` анкеты, ответы и подборки хранятся в PostgreSQL. На новом томе список пуст.
+
+При каждом успешном сохранении создаётся одно новое уведомление. Уведомление связано с конкретной анкетой и остаётся в истории после прочтения.
 
 ## Выбор платформы
 
@@ -35,12 +38,12 @@
 
 ```text
 Репозиторий: https://github.com/RAGNARYOK73/project-idea-finder
-Ветка: lab4
-Pull Request: https://github.com/RAGNARYOK73/project-idea-finder/pull/4
-Образ: ragnaryok/project-idea-finder:0.0.4
+Ветка: lab5
+Pull Request: https://github.com/RAGNARYOK73/project-idea-finder/pull/5
+Образ: ragnaryok/project-idea-finder:0.0.5
 Страница образа: https://hub.docker.com/r/ragnaryok/project-idea-finder
 
-git clone -b lab4 https://github.com/RAGNARYOK73/project-idea-finder
+git clone -b lab5 https://github.com/RAGNARYOK73/project-idea-finder
 cd project-idea-finder
 docker compose up -d
 ```

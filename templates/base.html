@@ -13,6 +13,7 @@
         <nav class="nav" aria-label="Основная навигация">
             <a class="nav-link" href="{{ url_for('new_survey') }}"{% if request.endpoint == 'new_survey' %} aria-current="page"{% endif %}>Новая анкета</a>
             <a class="nav-link" href="{{ url_for('survey_history') }}"{% if request.endpoint == 'survey_history' %} aria-current="page"{% endif %}>Сохранённые анкеты</a>
+            <a class="nav-link" href="{{ url_for('notifications') }}"{% if request.endpoint == 'notifications' %} aria-current="page"{% endif %}>Уведомления</a>
         </nav>
         <span class="version rounded-pill">Версия {{ version }}</span>
     </header>
