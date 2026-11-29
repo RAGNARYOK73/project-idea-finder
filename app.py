@@ -8,7 +8,7 @@ from surveys import ANSWER_FIELDS, GOALS, ACTIVITIES, read_answers
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 24_000
-APP_VERSION = "0.0.3"
+APP_VERSION = "0.0.4"
 store = PostgresStore(os.environ["DATABASE_URL"])
 ollama_url = os.getenv("OLLAMA_URL", "").strip().rstrip("/")
 

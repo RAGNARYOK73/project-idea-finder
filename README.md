@@ -29,17 +29,18 @@
 | Waitress | `3.0.2` | Запускает приложение на порту `8080`. |
 | PostgreSQL | `16` | Постоянно хранит анкеты и связанные ответы в томе `dbdata`. |
 | SQLAlchemy и Psycopg | `2.0.58` и `3.3.9` | Выполняют запросы и транзакции PostgreSQL. |
+| Bootstrap | `5.3.9` | Оформляет серверные страницы. CSS поставляется внутри образа. |
 
 ## Запуск
 
 ```text
 Репозиторий: https://github.com/RAGNARYOK73/project-idea-finder
-Ветка: lab3
-Pull Request: https://github.com/RAGNARYOK73/project-idea-finder/pull/3
-Образ: ragnaryok/project-idea-finder:0.0.3
+Ветка: lab4
+Pull Request: https://github.com/RAGNARYOK73/project-idea-finder/pull/4
+Образ: ragnaryok/project-idea-finder:0.0.4
 Страница образа: https://hub.docker.com/r/ragnaryok/project-idea-finder
 
-git clone -b lab3 https://github.com/RAGNARYOK73/project-idea-finder
+git clone -b lab4 https://github.com/RAGNARYOK73/project-idea-finder
 cd project-idea-finder
 docker compose up -d
 ```

@@ -9,7 +9,7 @@ capture() {
     if [[ "${CAPTURE:-0}" == 1 ]]; then
         mkdir -p "$SCREENSHOTS"
         google-chrome --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars \
-            --window-size=1280,800 --screenshot="$SCREENSHOTS/$1.png" "$base$2"
+            --window-size=1120,620 --screenshot="$SCREENSHOTS/$1.png" "$base$2"
     fi
 }
 
@@ -18,6 +18,7 @@ wait_app() {
     page=$(curl -fsS --retry 20 --retry-all-errors --retry-delay 1 --max-time 4 "$base/")
     grep -Fq "Версия $1" <<< "$page"
     curl -fsS -o /dev/null "$base/static/style.css"
+    if (( LAB >= 4 )); then curl -fsS -o /dev/null "$base/static/vendor/bootstrap.min.css"; fi
 }
 
 submit_survey() {
