@@ -14,6 +14,7 @@ body {
     min-block-size: 100svh;
     margin: 0;
     color: #192920;
+    background: #edf2eb;
 }
 
 .cover {
@@ -141,6 +142,7 @@ h1, p {
     border: 1px solid #ccd9cf;
     border-radius: 0.8rem;
     background: #fff;
+    box-shadow: 0 0.6rem 1.6rem #1c42300c;
 }
 
 .panel h1, .panel h2 {
@@ -275,6 +277,69 @@ a:not(.button):not(.cover-link) {
 
 .compare td p, .actions {
     margin-block-start: 0.55rem;
+}
+
+.site-header {
+    justify-content: flex-start;
+    padding-block: 1rem;
+    border-block-end: 1px solid #cfdbd0;
+}
+
+.site-header .nav {
+    gap: 0.2rem;
+}
+
+.site-header .nav-link {
+    padding: 0.45rem 0.7rem;
+    border: 1px solid transparent;
+    border-radius: 0.45rem;
+    text-decoration: none;
+}
+
+.site-header .nav-link[aria-current="page"] {
+    border-color: #b9cfbc;
+    background: #e1ebdf;
+}
+
+.site-header .version {
+    padding: 0.4rem 0.7rem;
+    background: #dce8db;
+    font-size: 0.875rem;
+}
+
+.display-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2rem, 5vw, 3.15rem);
+    letter-spacing: -0.035em;
+}
+
+.panel .empty-state {
+    margin-block: 1rem 1.4rem;
+    border: 1px solid #d4e4d1;
+    background: #f2f7ef;
+}
+
+.panel .list-group-item {
+    padding-inline: 1rem;
+    border: 1px solid #d5e0d6;
+    background: #fbfdf9;
+}
+
+.panel .list-group-item a {
+    font-size: 1.125rem;
+    font-weight: 650;
+}
+
+.choices .btn {
+    font-weight: 500;
+}
+
+.panel .alert {
+    max-inline-size: 40rem;
+}
+
+.error-list.alert {
+    padding-inline-start: 2.125rem;
 }
 
 @media (max-width: 38rem) {

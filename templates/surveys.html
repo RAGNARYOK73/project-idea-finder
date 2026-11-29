@@ -2,18 +2,18 @@
 {% block title %}Сохранённые анкеты · Подбор проектных идей{% endblock %}
 {% block content %}
 <section class="panel">
-    <h1>Сохранённые анкеты</h1>
+    <h1 class="display-title">Сохранённые анкеты</h1>
     {% if surveys %}
-    <ul class="survey-list">
+    <ul class="survey-list list-group">
         {% for survey in surveys %}
-        <li>
+        <li class="list-group-item">
             <a href="{{ url_for('survey_detail', survey_id=survey.id) }}">{{ survey.answers.interests }}</a>
-            <span>{{ goals[survey.goal] }} · {{ activities[survey.answers.activity][0] }}</span>
+            <span>{{ goals[survey.goal] }} · {{ activities[survey.answers.activity][0] }} · <time datetime="{{ survey.created_at.isoformat() }}">{{ survey.created_at.strftime('%d.%m.%Y') }}</time></span>
         </li>
         {% endfor %}
     </ul>
     {% else %}
-    <p class="empty-state">Список пока пуст. Заполни анкету, чтобы сохранить свои ответы.</p>
+    <p class="empty-state alert">Список пока пуст. Заполни анкету, чтобы сохранить свои ответы.</p>
     {% endif %}
     <a class="button" href="{{ url_for('new_survey') }}">Заполнить анкету</a>
 </section>
