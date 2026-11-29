@@ -4,12 +4,19 @@ on:
   push:
     tags:
       - 'lab[2-6]-v0.0.[2-6]'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/scripts/check-release.sh'
+      - '.github/workflows/labs.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   release:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -65,4 +72,38 @@ jobs:
         with:
           name: lab${{ env.LAB }}-screenshots
           path: ${{ env.SCREENSHOTS }}/*.png
+          if-no-files-found: error
+
+  startup-evidence:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [2, 3, 4, 5, 6]
+    env:
+      LAB: ${{ matrix.lab }}
+      IMAGE: ragnaryok/project-idea-finder:0.0.${{ matrix.lab }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check the startup scenario on the released image
+        shell: bash
+        env:
+          SCREENSHOTS: ${{ runner.temp }}/startup-lab-${{ matrix.lab }}
+        run: |
+          docker pull "$IMAGE"
+          checkout=$(mktemp -d)
+          git worktree add --detach "$checkout" "refs/remotes/origin/lab$LAB"
+          cd "$checkout"
+          CAPTURE=1 bash "$GITHUB_WORKSPACE/.github/scripts/check-release.sh"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: startup-lab-${{ matrix.lab }}
+          path: ${{ runner.temp }}/startup-lab-${{ matrix.lab }}/*.png
           if-no-files-found: error

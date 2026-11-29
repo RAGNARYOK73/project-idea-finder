@@ -2,7 +2,7 @@
 set -euo pipefail
 
 base=http://localhost:8080
-sample='Фотонаблюдения за городской природой'
+sample='Учёт остатков и списаний в небольших кофейнях'
 container_name=project-idea-finder-check
 export COMPOSE_PROJECT_NAME="mispisit-ci-${GITHUB_RUN_ID:?}-${GITHUB_RUN_ATTEMPT:?}"
 
@@ -23,9 +23,9 @@ wait_app() {
 }
 
 submit_survey() {
-    curl -sS --data-urlencode 'goal=study' --data-urlencode 'activity=research' \
-        --data-urlencode "interests=$sample" --data-urlencode 'experience=Фотосъёмка и Python' \
-        --data-urlencode 'detail=Наблюдать изменения в течение сезона' "$base/surveys/new" \
+    curl -sS --data-urlencode 'goal=startup' --data-urlencode 'activity=make' \
+        --data-urlencode "interests=$sample" --data-urlencode 'experience=Работа с таблицами и Python' \
+        --data-urlencode 'detail=Сократить время на ручной учёт запасов' "$base/surveys/new" \
         -o /dev/null -w '%{redirect_url}'
 }
 
@@ -66,6 +66,7 @@ check_upgrade() {
     wait_app 0.0.6
     curl -fsS "$base/surveys/new" | grep -F 'Срок реализации'
     curl -fsS "$base/surveys" | grep -F 'Срок реализации: Гибкий'
+    curl -fsS "$base/surveys" | grep -F 'Стартап'
     curl -fsS "$created" | grep -F "$sample"
     capture upgraded /surveys
     docker compose run --rm backup
@@ -76,6 +77,7 @@ check_upgrade() {
     docker compose up -d --pull never
     wait_app 0.0.6
     curl -fsS "$base/surveys" | grep -F 'Срок реализации: Гибкий'
+    curl -fsS "$base/surveys" | grep -F 'Стартап'
     curl -fsS "$created" | grep -F "$sample"
     curl -fsS "$base/notifications" | grep -F 'Анкета №1 сохранена'
     capture restored /surveys
@@ -114,6 +116,7 @@ fi
 created=$(submit_survey)
 [[ "$created" == "$base/surveys/1" ]]
 curl -fsS "$created" | grep -F 'Анкета сохранена'
+curl -fsS "$created" | grep -F '<dd>Стартап</dd>'
 curl -fsS "$base/surveys" | grep -F "$sample"
 if (( LAB == 3 )); then
     docker compose down
