@@ -1,6 +1,17 @@
 # Подбор проектных идей
 
-Информационная система персонализированного подбора проектных идей для ВКР, стартапов и других проектов. В версии `0.0.1` Flask показывает первую страницу с названием и описанием системы.
+Информационная система персонализированного подбора проектных идей для ВКР, стартапов и других проектов.
+
+## Функции
+
+- Заполнение анкеты с выбором цели и предпочтительного занятия. Уточняющий вопрос меняется вместе с выбором занятия.
+- Просмотр сохранённых анкет и отдельных ответов.
+- Проверка анкеты на сервере. При пропуске обязательного ответа приложение показывает причину отказа.
+- Подбор и сравнение трёх идей при подключённой Ollama. Для каждой идеи есть описание, связь с ответами и первый шаг. Подбор можно расширить или уточнить.
+
+## Правила анкеты
+
+Цель, текущий интерес и предпочтительное занятие обязательны. Остальные ответы заполняются по желанию. Текстовые поля ограничены 400 символами. Сохранённые анкеты и идеи версии `0.0.2` хранятся в памяти до остановки приложения.
 
 ## Выбор платформы
 
@@ -21,11 +32,11 @@
 
 ```text
 Репозиторий: https://github.com/RAGNARYOK73/project-idea-finder
-Pull Request: https://github.com/RAGNARYOK73/project-idea-finder/pull/1
+Pull Request: https://github.com/RAGNARYOK73/project-idea-finder/pull/2
 Образ: https://hub.docker.com/r/ragnaryok/project-idea-finder
 
-docker pull ragnaryok/project-idea-finder:0.0.1
-docker run --rm -p 8080:8080 ragnaryok/project-idea-finder:0.0.1
+docker pull ragnaryok/project-idea-finder:0.0.2
+docker run --rm -p 8080:8080 ragnaryok/project-idea-finder:0.0.2
 ```
 
 Страница открывается по адресу `http://localhost:8080`.
@@ -33,8 +44,8 @@ docker run --rm -p 8080:8080 ragnaryok/project-idea-finder:0.0.1
 ## Локальный запуск в Docker
 
 ```powershell
-docker build -t project-idea-finder:0.0.1 .
-docker run --rm -p 8080:8080 project-idea-finder:0.0.1
+docker build -t project-idea-finder:0.0.2 .
+docker run --rm -p 8080:8080 project-idea-finder:0.0.2
 ```
 
 ## Локальный запуск на Windows с Python 3.13
@@ -44,3 +55,14 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\waitress-serve.exe --listen=localhost:8080 app:app
 ```
+
+## Локальный подбор идей
+
+Установи Ollama и загрузи `qwen3.5:4b` командой `ollama pull qwen3.5:4b`. Перед локальным запуском укажи адрес Ollama в PowerShell.
+
+```powershell
+$env:OLLAMA_URL = 'http://localhost:11434'
+.\.venv\Scripts\waitress-serve.exe --listen=localhost:8080 app:app
+```
+
+После сохранения анкеты в карточке появится кнопка «Подобрать идеи». Для проверки сохранения, просмотра и отказа достаточно команд из раздела «Запуск».

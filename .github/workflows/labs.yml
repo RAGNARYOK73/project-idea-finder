@@ -1,0 +1,67 @@
+name: Publish lab release
+
+on:
+  push:
+    tags:
+      - 'lab[2-6]-v0.0.[2-6]'
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Read release coordinates
+        shell: bash
+        run: |
+          lab=$(sed -En 's/^lab([2-6])-v0\.0\.\1$/\1/p' <<< "$GITHUB_REF_NAME")
+          test -n "$lab"
+          echo "LAB=$lab" >> "$GITHUB_ENV"
+          echo "IMAGE=ragnaryok/project-idea-finder:0.0.$lab" >> "$GITHUB_ENV"
+          echo "SCREENSHOTS=$RUNNER_TEMP/lab-screenshots" >> "$GITHUB_ENV"
+          platforms=linux/amd64
+          if (( lab <= 4 )); then
+            platforms+=,linux/arm64
+          fi
+          echo "PLATFORMS=$platforms" >> "$GITHUB_ENV"
+
+      - name: Build and verify before publishing
+        shell: bash
+        run: |
+          docker build -t "$IMAGE" .
+          bash .github/scripts/check-release.sh
+
+      - uses: docker/login-action@v4
+        with:
+          username: ragnaryok
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - uses: docker/setup-qemu-action@v4
+        if: contains(env.PLATFORMS, 'linux/arm64')
+        with:
+          platforms: arm64
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Publish release
+        shell: bash
+        run: docker buildx build --platform "$PLATFORMS" --tag "$IMAGE" --push .
+
+      - name: Verify public launch and capture evidence
+        shell: bash
+        run: |
+          docker logout
+          docker pull "$IMAGE"
+          CAPTURE=1 bash .github/scripts/check-release.sh
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: lab${{ env.LAB }}-screenshots
+          path: ${{ env.SCREENSHOTS }}/*.png
+          if-no-files-found: error

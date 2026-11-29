@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Ошибка анкеты · Подбор проектных идей{% endblock %}
+{% block content %}
+<section class="panel">
+    <h1>Анкету не удалось сохранить</h1>
+    <ul class="error-list" role="alert">
+        {% for reason in reasons %}<li>{{ reason }}</li>{% endfor %}
+    </ul>
+    <a class="button" href="{{ url_for('new_survey') }}">Вернуться к анкете</a>
+</section>
+{% endblock %}

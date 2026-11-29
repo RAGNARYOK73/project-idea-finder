@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Подбор проектных идей{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('home') }}">Подбор проектных идей</a>
+        <nav aria-label="Основная навигация">
+            <a href="{{ url_for('new_survey') }}">Новая анкета</a>
+            <a href="{{ url_for('survey_history') }}">Сохранённые анкеты</a>
+        </nav>
+        <span class="version">Версия {{ version }}</span>
+    </header>
+    <main class="page-shell">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
