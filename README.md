@@ -17,6 +17,19 @@
 | Flask | `3.1.3` | Обрабатывает HTTP-запросы и отрисовывает шаблон. |
 | Waitress | `3.0.2` | Запускает приложение на порту `8080`. |
 
+## Запуск
+
+```text
+Репозиторий: https://github.com/RAGNARYOK73/project-idea-finder
+Pull Request: https://github.com/RAGNARYOK73/project-idea-finder/pull/1
+Образ: https://hub.docker.com/r/ragnaryok/project-idea-finder
+
+docker pull ragnaryok/project-idea-finder:0.0.1
+docker run --rm -p 8080:8080 ragnaryok/project-idea-finder:0.0.1
+```
+
+Страница открывается по адресу `http://localhost:8080`.
+
 ## Локальный запуск в Docker
 
 ```powershell
@@ -31,5 +44,3 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\waitress-serve.exe --listen=localhost:8080 app:app
 ```
-
-Страница открывается по адресу `http://localhost:8080`.
