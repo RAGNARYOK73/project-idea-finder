@@ -1,6 +1,5 @@
-from dataclasses import dataclass, replace
-from datetime import datetime, timezone
-from threading import Lock
+from dataclasses import dataclass
+from datetime import datetime
 
 GOALS = {"study": "ВКР или учебная работа", "startup": "Стартап", "other": "Другой проект", "unsure": "Пока ищу направление"}
 ACTIVITIES = {
@@ -41,27 +40,3 @@ def read_answers(form):
     if any(len(value) > 400 for value in answers.values()):
         errors.append("length")
     return goal, {key: value for key, value in answers.items() if value}, errors
-
-
-class SurveyStore:
-    def __init__(self):
-        self._records = {}
-        self._lock = Lock()
-
-    def create(self, goal, answers):
-        with self._lock:
-            survey = Survey(len(self._records) + 1, goal, answers, datetime.now(timezone.utc))
-            self._records[survey.id] = survey
-            return survey
-
-    def list(self):
-        with self._lock:
-            return list(reversed(self._records.values()))
-
-    def get(self, survey_id):
-        with self._lock:
-            return self._records.get(survey_id)
-
-    def save_ideas(self, survey_id, ideas):
-        with self._lock:
-            self._records[survey_id] = replace(self._records[survey_id], ideas=tuple(ideas))
