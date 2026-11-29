@@ -20,8 +20,8 @@
 ## Локальный запуск в Docker
 
 ```powershell
-docker build -t project-ideas:0.0.1 .
-docker run --rm -p 8080:8080 project-ideas:0.0.1
+docker build -t project-idea-finder:0.0.1 .
+docker run --rm -p 8080:8080 project-idea-finder:0.0.1
 ```
 
 ## Локальный запуск на Windows с Python 3.13
