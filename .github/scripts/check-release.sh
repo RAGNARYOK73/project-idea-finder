@@ -36,7 +36,7 @@ check_rejection() {
     [[ "$code" == 422 ]]
     grep -Fq 'Анкету не удалось сохранить' "$RUNNER_TEMP/survey-rejection.html"
     grep -Fq 'Выберите цель проекта' "$RUNNER_TEMP/survey-rejection.html"
-    capture error "${rejected#"$base"}"
+    if (( LAB == 2 || LAB == 4 )); then capture error "${rejected#"$base"}"; fi
 }
 
 cleanup() {
@@ -56,7 +56,11 @@ else
 fi
 wait_app "0.0.$LAB"
 curl -fsS "$base/surveys" | grep -F 'Список пока пуст'
-if (( LAB >= 3 )); then capture empty /surveys; fi
+if (( LAB == 3 || LAB == 4 )); then capture empty /surveys; fi
+if (( LAB == 5 )); then
+    curl -fsS "$base/notifications" | grep -F 'Уведомлений пока нет'
+    capture before /notifications
+fi
 created=$(submit_survey)
 [[ "$created" == "$base/surveys/1" ]]
 curl -fsS "$created" | grep -F 'Анкета сохранена'
@@ -67,5 +71,17 @@ if (( LAB == 3 )); then
     wait_app 0.0.3
     curl -fsS "$base/surveys" | grep -F "$sample"
 fi
-if (( LAB == 2 )); then capture success "${created#"$base"}"; else capture success /surveys; fi
+if (( LAB == 2 )); then
+    capture success "${created#"$base"}"
+elif (( LAB == 3 || LAB == 4 )); then
+    capture success /surveys
+elif (( LAB == 5 )); then
+    notifications=$(curl -fsS "$base/notifications")
+    grep -Fq 'Анкета №1 сохранена' <<< "$notifications"
+    grep -Fq "$sample" <<< "$notifications"
+    grep -Fq 'Новое' <<< "$notifications"
+    capture after /notifications
+    curl -fsS --data '' -o /dev/null "$base/notifications/1/read"
+    curl -fsS "$base/notifications" | grep -F 'Прочитано'
+fi
 check_rejection

@@ -17,6 +17,14 @@ answer_table = Table(
     Column("question", String(30), primary_key=True),
     Column("answer", Text, nullable=False),
 )
+event_table = Table(
+    "survey_events", metadata,
+    Column("id", Integer, primary_key=True),
+    Column("survey_id", ForeignKey("surveys.id", ondelete="CASCADE"), nullable=False),
+    Column("kind", String(30), nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
+    Column("read_at", DateTime(timezone=True)),
+)
 
 
 class PostgresStore:
@@ -33,6 +41,7 @@ class PostgresStore:
                 {"survey_id": row["id"], "question": key, "answer": value}
                 for key, value in answers.items()
             ])
+            connection.execute(event_table.insert().values(survey_id=row["id"], kind="survey_saved"))
             return Survey(row["id"], row["goal"], answers, row["created_at"])
 
     def list(self):
@@ -45,6 +54,23 @@ class PostgresStore:
     def save_ideas(self, survey_id, ideas):
         with self.engine.begin() as connection:
             connection.execute(survey_table.update().where(survey_table.c.id == survey_id).values(ideas=ideas))
+
+    def notifications(self):
+        query = select(event_table, answer_table.c.answer.label("interests")).join(
+            answer_table,
+            (answer_table.c.survey_id == event_table.c.survey_id) & (answer_table.c.question == "interests"),
+        ).order_by(event_table.c.id.desc())
+        with self.engine.connect() as connection:
+            return connection.execute(query).mappings().all()
+
+    def mark_notification_read(self, event_id):
+        with self.engine.begin() as connection:
+            result = connection.execute(
+                event_table.update()
+                .where(event_table.c.id == event_id)
+                .values(read_at=func.coalesce(event_table.c.read_at, func.now()))
+            )
+            return result.rowcount == 1
 
     def _read(self, query):
         with self.engine.connect() as connection:

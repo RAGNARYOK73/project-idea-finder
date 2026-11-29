@@ -8,7 +8,7 @@ from surveys import ANSWER_FIELDS, GOALS, ACTIVITIES, read_answers
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 24_000
-APP_VERSION = "0.0.4"
+APP_VERSION = "0.0.5"
 store = PostgresStore(os.environ["DATABASE_URL"])
 ollama_url = os.getenv("OLLAMA_URL", "").strip().rstrip("/")
 
@@ -40,6 +40,18 @@ def save_survey():
 @app.get("/surveys")
 def survey_history():
     return render_template("surveys.html", surveys=store.list())
+
+
+@app.get("/notifications")
+def notifications():
+    return render_template("notifications.html", events=store.notifications())
+
+
+@app.post("/notifications/<int:event_id>/read")
+def mark_notification_read(event_id):
+    if not store.mark_notification_read(event_id):
+        abort(404)
+    return redirect(url_for("notifications"), code=303)
 
 
 @app.route("/surveys/<int:survey_id>", methods=["GET", "POST"])
