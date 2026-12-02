@@ -9,7 +9,7 @@
             <div class="choices">
                 {% for value, label in goals.items() %}
                 <input class="btn-check" id="goal-{{ value }}" type="radio" name="goal" value="{{ value }}" required>
-                <label class="btn btn-outline-success" for="goal-{{ value }}">{{ label }}</label>
+                <label class="btn btn-choice" for="goal-{{ value }}">{{ label }}</label>
                 {% endfor %}
             </div>
         </fieldset>
@@ -20,7 +20,7 @@
             <div class="choices">
                 {% for value, activity in activities.items() %}
                 <input class="btn-check" id="activity-{{ value }}" type="radio" name="activity" value="{{ value }}" data-question="{{ activity[1] }}" required>
-                <label class="btn btn-outline-success" for="activity-{{ value }}">{{ activity[0] }}</label>
+                <label class="btn btn-choice" for="activity-{{ value }}">{{ activity[0] }}</label>
                 {% endfor %}
             </div>
         </fieldset>
