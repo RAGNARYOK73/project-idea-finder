@@ -14,7 +14,7 @@
             {% else %}
             <span class="notification-new">Новое</span>
             <form method="post" action="{{ url_for('mark_notification_read', event_id=event.id) }}">
-                <button class="btn btn-outline-success btn-sm" type="submit">Отметить прочитанным</button>
+                <button class="btn btn-choice btn-sm" type="submit">Отметить прочитанным</button>
             </form>
             {% endif %}
         </li>
