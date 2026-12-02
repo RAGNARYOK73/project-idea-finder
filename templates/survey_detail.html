@@ -2,7 +2,7 @@
 {% block title %}Анкета №{{ survey.id }} · Подбор проектных идей{% endblock %}
 {% block content %}
 <section class="panel">
-    <h1>Анкета №{{ survey.id }}</h1>
+    <h1 class="display-title">Анкета №{{ survey.id }}</h1>
     <p class="notice" role="status">Анкета сохранена</p>
     <dl class="answers">
         <dt>Цель проекта</dt><dd>{{ goals[survey.goal] }}</dd>
@@ -23,7 +23,7 @@
             <thead><tr><th scope="col">Идея</th><th scope="col">Почему подходит</th><th scope="col">Первый шаг</th></tr></thead>
             <tbody>
                 {% for idea in survey.ideas %}
-                <tr><td><strong>{{ idea.title }}</strong><p>{{ idea.description }}</p></td><td>{{ idea.reason }}</td><td>{{ idea.next_step }}</td></tr>
+                <tr><td><strong>{{ idea.title }}</strong><p>{{ idea.description }}</p></td><td><span class="compare-label" aria-hidden="true">Почему подходит</span>{{ idea.reason }}</td><td><span class="compare-label" aria-hidden="true">Первый шаг</span>{{ idea.next_step }}</td></tr>
                 {% endfor %}
             </tbody>
         </table>

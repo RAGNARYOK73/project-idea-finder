@@ -9,9 +9,9 @@
 <body>
     <header class="site-header">
         <a class="brand" href="{{ url_for('home') }}">Подбор проектных идей</a>
-        <nav aria-label="Основная навигация">
-            <a href="{{ url_for('new_survey') }}">Новая анкета</a>
-            <a href="{{ url_for('survey_history') }}">Сохранённые анкеты</a>
+        <nav class="nav" aria-label="Основная навигация">
+            <a class="nav-link" href="{{ url_for('new_survey') }}"{% if request.endpoint == 'new_survey' %} aria-current="page"{% endif %}>Новая анкета</a>
+            <a class="nav-link" href="{{ url_for('survey_history') }}"{% if request.endpoint == 'survey_history' %} aria-current="page"{% endif %}>Сохранённые анкеты</a>
         </nav>
         <span class="version">Версия {{ version }}</span>
     </header>
