@@ -1,0 +1,137 @@
+name: Verify and publish the lab design update
+
+on:
+  push:
+    branches: [codex/lab-design-rollout]
+    paths:
+      - '.github/workflows/lab-design-rollout.yml'
+      - '.github/scripts/check-release.sh'
+      - '.github/scripts/promote-lab-design.sh'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-design-rollout
+  cancel-in-progress: false
+
+env:
+  REPOSITORY: ragnaryok/project-idea-finder
+
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [1, 2, 3, 4, 5, 6]
+    env:
+      LAB: ${{ matrix.lab }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check out the design commit
+        shell: bash
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/lab-source" "refs/remotes/origin/codex/lab${LAB}-design"
+
+      - uses: docker/login-action@v4
+        with:
+          username: ragnaryok
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - uses: docker/setup-qemu-action@v4
+        if: matrix.lab <= 4
+        with:
+          platforms: arm64
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build and publish the candidate
+        shell: bash
+        run: |
+          platforms=linux/amd64
+          if (( LAB <= 4 )); then platforms+=,linux/arm64; fi
+          docker buildx build --platform "$platforms" --tag "$REPOSITORY:0.0.$LAB-design-$GITHUB_RUN_ID" --push "$RUNNER_TEMP/lab-source"
+
+  verify:
+    needs: candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [1, 2, 3, 4, 5, 6]
+    env:
+      LAB: ${{ matrix.lab }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check public availability and run the laboratory scenario
+        shell: bash
+        run: |
+          export IMAGE="$REPOSITORY:0.0.$LAB"
+          export LEGACY_IMAGE="$REPOSITORY:0.0.5-design-$GITHUB_RUN_ID"
+          export SCREENSHOTS="$RUNNER_TEMP/screenshots"
+          candidate="$IMAGE-design-$GITHUB_RUN_ID"
+          docker buildx imagetools inspect --raw "$candidate" | jq -e --argjson lab "$LAB" '
+            [.manifests[].platform | select(.os == "linux") | .architecture] |
+            (index("amd64") != null) and (($lab > 4) or (index("arm64") != null))
+          '
+          docker pull "$candidate"
+          docker tag "$candidate" "$IMAGE"
+          mkdir -p "$SCREENSHOTS"
+          git worktree add --detach "$RUNNER_TEMP/lab-source" "refs/remotes/origin/codex/lab${LAB}-design"
+          cd "$RUNNER_TEMP/lab-source"
+          if (( LAB == 1 )); then
+            docker run --rm -d --name lab1-design -p 8080:8080 "$IMAGE"
+            trap 'docker rm -f lab1-design >/dev/null 2>&1 || true' EXIT
+            html=$(curl -fsS --retry 20 --retry-all-errors --retry-delay 1 --max-time 5 http://localhost:8080/)
+            grep -Fq 'Подбор проектных идей' <<< "$html"
+            grep -Fq 'Версия 0.0.1' <<< "$html"
+            grep -Fq 'Разработка продолжается' <<< "$html"
+            css=$(curl -fsS http://localhost:8080/static/style.css)
+            grep -Fq '#25243f' <<< "$css"
+            google-chrome --headless --no-sandbox --disable-dev-shm-usage --hide-scrollbars --window-size=1120,620 --screenshot="$SCREENSHOTS/home.png" http://localhost:8080/
+          else
+            DESIGN_CHECK=1 CAPTURE=1 bash "$GITHUB_WORKSPACE/.github/scripts/check-release.sh"
+          fi
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: design-lab-${{ matrix.lab }}
+          path: ${{ runner.temp }}/screenshots/*.png
+          if-no-files-found: error
+
+  promote:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: docker/login-action@v4
+        with:
+          username: ragnaryok
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Replace the six stable tags with the verified images
+        shell: bash
+        run: bash .github/scripts/promote-lab-design.sh
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: design-image-digests
+          path: ${{ runner.temp }}/design-image-digests.txt
+          if-no-files-found: error

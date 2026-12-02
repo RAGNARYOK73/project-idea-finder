@@ -15,10 +15,13 @@ capture() {
 }
 
 wait_app() {
-    local page
+    local page css
     page=$(curl -fsS --retry 20 --retry-all-errors --retry-delay 1 --max-time 4 "$base/")
     grep -Fq "Версия $1" <<< "$page"
-    curl -fsS -o /dev/null "$base/static/style.css"
+    if [[ "${DESIGN_CHECK:-0}" == 1 ]]; then
+        css=$(curl -fsS "$base/static/style.css")
+        grep -Fq '#25243f' <<< "$css"
+    fi
     if (( LAB >= 4 )); then curl -fsS -o /dev/null "$base/static/vendor/bootstrap.min.css"; fi
 }
 
@@ -50,11 +53,14 @@ cleanup() {
 trap cleanup EXIT
 
 check_upgrade() {
-    local legacy created
+    local legacy created legacy_image legacy_tag
     legacy="$RUNNER_TEMP/lab5-compose.yml"
     git show refs/remotes/origin/lab5:docker-compose.yml > "$legacy"
     docker pull postgres:16
-    docker pull ragnaryok/project-idea-finder:0.0.5
+    legacy_tag=ragnaryok/project-idea-finder:0.0.5
+    legacy_image=${LEGACY_IMAGE:-$legacy_tag}
+    docker pull "$legacy_image"
+    if [[ "$legacy_image" != "$legacy_tag" ]]; then docker tag "$legacy_image" "$legacy_tag"; fi
     docker compose -f "$legacy" up -d --pull never
     wait_app 0.0.5
     created=$(submit_survey)
@@ -80,7 +86,7 @@ check_upgrade() {
     curl -fsS "$base/surveys" | grep -F 'Стартап'
     curl -fsS "$created" | grep -F "$sample"
     curl -fsS "$base/notifications" | grep -F 'Анкета №1 сохранена'
-    capture restored /surveys
+    capture restored /surveys/1
     docker compose exec -T db psql -U app -d app -Atc 'SELECT version_num FROM alembic_version' | grep -Fx '0002_timeframe'
     check_rejection
     docker compose down -v
