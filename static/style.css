@@ -1,8 +1,20 @@
 :root {
+    --canvas: #f5eee7;
+    --paper: #fffcf8;
+    --ink: #29263d;
+    --muted: #625a70;
+    --line: #dfd4dd;
+    --input-border: #9c8ba3;
+    --link: #504476;
+    --tint: #eee7f5;
+    --accent: #91483d;
+    --accent-strong: #733529;
+    --accent-soft: #ffdbbd;
+    --cover-ink: #fff3e9;
     color-scheme: light;
     font-family: "Segoe UI", Arial, sans-serif;
-    background: #e8eee5;
-    color: #f5f6ea;
+    background: var(--canvas);
+    color: var(--ink);
 }
 
 *, *::before, *::after {
@@ -12,10 +24,12 @@
 body {
     display: grid;
     place-items: center;
+    padding: clamp(1rem, 4vw, 4rem);
     min-block-size: 100vh;
     min-block-size: 100svh;
     margin: 0;
-    padding: clamp(1rem, 4vw, 4rem);
+    color: var(--ink);
+    background: var(--canvas);
 }
 
 .cover {
@@ -29,8 +43,9 @@ body {
     padding: clamp(1.5rem, 5.8vw, 4.5rem);
     border-radius: 1.5rem;
     overflow: hidden;
-    background: #14271f;
-    box-shadow: 0 1.5rem 4rem #14271f24;
+    background: #25243f;
+    color: var(--cover-ink);
+    box-shadow: 0 1.5rem 4rem #2f24472b;
 }
 
 .cover::before {
@@ -38,8 +53,8 @@ body {
     z-index: -1;
     inset: 0;
     background:
-        radial-gradient(ellipse at 100% 20%, #366149 0%, transparent 48%),
-        radial-gradient(ellipse at 106% 85%, #284535 0%, transparent 35%);
+        radial-gradient(ellipse at 100% 9%, #87495e 0%, transparent 51%),
+        radial-gradient(ellipse at 103% 86%, #473763 0%, transparent 51%);
     content: "";
 }
 
@@ -50,13 +65,13 @@ body {
     inset-inline-end: -18rem;
     inline-size: 38rem;
     aspect-ratio: 1;
-    border: 1px solid #cfeaa34a;
+    border: 1px solid #f6a98563;
     border-radius: 50%;
     box-shadow:
-        0 0 0 2rem #cfeaa323,
-        0 0 0 4rem #cfeaa31a,
-        0 0 0 6rem #cfeaa310,
-        0 0 0 8rem #cfeaa30a;
+        0 0 0 2rem #f6a9852f,
+        0 0 0 4rem #f6a98522,
+        0 0 0 6rem #f6a98515,
+        0 0 0 8rem #f6a9850c;
     content: "";
 }
 
@@ -69,7 +84,7 @@ h1, p {
     margin: 0;
 }
 
-h1 {
+.cover h1 {
     max-inline-size: 13ch;
     font-family: Georgia, "Times New Roman", serif;
     font-size: clamp(2.25rem, 7vw, 6.5rem);
@@ -82,7 +97,7 @@ h1 {
 .description {
     max-inline-size: 34rem;
     margin-block-start: clamp(1.1rem, 2.7vw, 2rem);
-    color: #dae3d3;
+    color: #eee0ee;
     font-size: clamp(1rem, 1.8vw, 1.25rem);
     line-height: 1.6;
 }
@@ -94,8 +109,8 @@ h1 {
     align-items: baseline;
     gap: 0.625rem 1.5rem;
     padding-block-start: 1.125rem;
-    border-block-start: 1px solid #dde9d944;
-    color: #e1ebdb;
+    border-block-start: 1px solid #e8c6d44d;
+    color: var(--cover-ink);
     font-size: 0.9375rem;
     line-height: 1.5;
 }
@@ -108,14 +123,14 @@ h1 {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    color: #dbf0b5;
+    color: var(--accent-soft);
 }
 
 .status::before {
     flex: 0 0 0.48rem;
     aspect-ratio: 1;
     border-radius: 50%;
-    background: #b9e47b;
+    background: var(--accent-soft);
     content: "";
 }
 
