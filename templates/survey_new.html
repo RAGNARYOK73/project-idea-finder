@@ -2,13 +2,13 @@
 {% block title %}Новая анкета · Подбор проектных идей{% endblock %}
 {% block content %}
 <section class="panel form-panel">
-    <h1>Новая анкета</h1>
+    <h1 class="display-title">Новая анкета</h1>
     <form id="survey-form" method="post" action="{{ url_for('save_survey') }}" novalidate>
         <fieldset>
             <legend>Для чего нужна идея?</legend>
             <div class="choices">
                 {% for value, label in goals.items() %}
-                <label><input type="radio" name="goal" value="{{ value }}" required> {{ label }}</label>
+                <label class="choice-radio"><input type="radio" name="goal" value="{{ value }}" required> {{ label }}</label>
                 {% endfor %}
             </div>
         </fieldset>
@@ -18,7 +18,7 @@
             <legend>Чем хотелось бы заниматься?</legend>
             <div class="choices">
                 {% for value, activity in activities.items() %}
-                <label><input type="radio" name="activity" value="{{ value }}" data-question="{{ activity[1] }}" required> {{ activity[0] }}</label>
+                <label class="choice-radio"><input type="radio" name="activity" value="{{ value }}" data-question="{{ activity[1] }}" required> {{ activity[0] }}</label>
                 {% endfor %}
             </div>
         </fieldset>

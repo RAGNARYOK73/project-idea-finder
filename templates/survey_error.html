@@ -2,7 +2,7 @@
 {% block title %}Ошибка анкеты · Подбор проектных идей{% endblock %}
 {% block content %}
 <section class="panel">
-    <h1>Анкету не удалось сохранить</h1>
+    <h1 class="display-title">Анкету не удалось сохранить</h1>
     <ul class="error-list" role="alert">
         {% for reason in reasons %}<li>{{ reason }}</li>{% endfor %}
     </ul>
