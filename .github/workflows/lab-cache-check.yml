@@ -1,0 +1,94 @@
+name: Verify Compose refresh of cached lab images
+
+on:
+  push:
+    branches: [codex/lab-cache-check]
+    paths: ['.github/workflows/lab-cache-check.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [3, 4, 5, 6]
+    env:
+      LAB: ${{ matrix.lab }}
+      REPOSITORY: ragnaryok/project-idea-finder
+      BASE_URL: http://localhost:8080
+      COMPOSE_PROJECT_NAME: mispisit-cache-check
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify that Compose replaces an old cached image
+        shell: bash
+        run: |
+          checkout="$RUNNER_TEMP/lab-source"
+          git worktree add --detach "$checkout" "refs/remotes/origin/codex/lab$LAB-design"
+          if (( LAB == 6 )); then
+            legacy="$RUNNER_TEMP/lab5-source"
+            git worktree add --detach "$legacy" refs/remotes/origin/codex/lab5-design
+          fi
+          cd "$checkout"
+          trap 'docker compose down -v --remove-orphans' EXIT
+
+          seed_old_image() {
+            local tag="$REPOSITORY:0.0.$1"
+            local archive="$tag-before-design-46788274845"
+            docker pull "$archive" >&2
+            docker tag "$archive" "$tag"
+            docker image inspect --format '{{.Id}}' "$tag"
+          }
+
+          verify_running() {
+            local lab="$1" old_id="$2" page css tag container current
+            tag="$REPOSITORY:0.0.$lab"
+            page=$(curl -fsS --retry 20 --retry-all-errors --retry-delay 1 --max-time 4 "$BASE_URL/")
+            grep -Fq "Версия 0.0.$lab" <<< "$page"
+            css=$(curl -fsS "$BASE_URL/static/style.css")
+            grep -Fq '#25243f' <<< "$css"
+            container=$(docker compose ps -q app)
+            current=$(docker inspect --format '{{.Image}}' "$container")
+            [[ "$current" != "$old_id" ]]
+            [[ "$current" == "$(docker image inspect --format '{{.Id}}' "$tag")" ]]
+            printf 'Lab %s replaced local image %s with %s\n' "$lab" "$old_id" "$current"
+          }
+
+          old_image=$(seed_old_image "$LAB")
+          if (( LAB == 6 )); then
+            old_legacy=$(seed_old_image 5)
+            (
+              cd "$legacy"
+              docker compose up -d
+              verify_running 5 "$old_legacy"
+            )
+            card=$(curl -fsS --data-urlencode 'goal=startup' --data-urlencode 'activity=make' --data-urlencode 'interests=Учёт остатков в кофейне' -o /dev/null -w '%{redirect_url}' "$BASE_URL/surveys/new")
+            [[ "$card" == "$BASE_URL/surveys/1" ]]
+            docker compose run --rm -e BACKUP_FILE=pre-upgrade.sql backup
+            test -s backup/pre-upgrade.sql
+          fi
+
+          docker compose up -d
+          verify_running "$LAB" "$old_image"
+          if (( LAB == 6 )); then
+            history=$(curl -fsS "$BASE_URL/surveys")
+            grep -Fq 'Учёт остатков в кофейне' <<< "$history"
+            grep -Fq 'Срок реализации: Гибкий' <<< "$history"
+            docker compose run --rm backup
+            test -s backup/app.sql
+            docker compose down -v
+            docker compose up -d db
+            docker compose run --rm restore
+            docker compose up -d
+            verify_running "$LAB" "$old_image"
+            restored=$(curl -fsS "$card")
+            grep -Fq 'Учёт остатков в кофейне' <<< "$restored"
+            grep -Fq 'Гибкий' <<< "$restored"
+          fi
