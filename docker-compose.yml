@@ -12,7 +12,7 @@ x-maintenance: &maintenance
 
 services:
   app:
-    image: ragnaryok/project-idea-finder:0.0.6
+    image: ragnaryok/project-idea-finder:0.0.7
     pull_policy: always
     ports: ["8080:8080"]
     environment:
