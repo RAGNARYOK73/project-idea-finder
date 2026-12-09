@@ -8,7 +8,7 @@ from surveys import ANSWER_FIELDS, GOALS, ACTIVITIES, TIMEFRAMES, read_answers
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 24_000
-APP_VERSION = "0.0.6"
+APP_VERSION = "0.0.7"
 store = PostgresStore(os.environ["DATABASE_URL"])
 ollama_url = os.getenv("OLLAMA_URL", "").strip().rstrip("/")
 
@@ -39,7 +39,17 @@ def save_survey():
 
 @app.get("/surveys")
 def survey_history():
-    return render_template("surveys.html", surveys=store.list())
+    query = request.args.get("q", "").strip()[:400]
+    timeframe = request.args.get("timeframe", "")
+    if timeframe not in TIMEFRAMES:
+        timeframe = ""
+    search = query.casefold()
+    surveys = [
+        survey for survey in store.list()
+        if (not timeframe or survey.timeframe == timeframe)
+        and search in survey.answers.get("interests", "").casefold()
+    ]
+    return render_template("surveys.html", surveys=surveys, query=query, timeframe=timeframe)
 
 
 @app.get("/notifications")

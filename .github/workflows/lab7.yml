@@ -1,0 +1,97 @@
+name: Lab 7 release
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    tags: [lab7-v0.0.7]
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ragnaryok/project-idea-finder:0.0.7
+  COMPOSE_PROJECT_NAME: mispisit-lab7-ci
+
+jobs:
+  verify:
+    if: github.event_name == 'push' || github.head_ref == 'lab7'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Verify the prototype on an empty database
+        shell: bash
+        env:
+          SCREENSHOTS: ${{ runner.temp }}/lab7
+        run: |
+          docker build --tag "$IMAGE" .
+          docker pull postgres:16
+          trap 'docker compose down -v' EXIT
+          docker compose up -d --pull never
+          bash .github/scripts/check-lab7.sh
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: lab7-preview
+          path: ${{ runner.temp }}/lab7/*.png
+          if-no-files-found: error
+
+  publish:
+    if: github.ref == 'refs/tags/lab7-v0.0.7'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency: lab7-publish
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: docker/login-action@v4
+        with:
+          username: ragnaryok
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Publish the new image once
+        shell: bash
+        run: |
+          repository=${IMAGE%:*}
+          tag=${IMAGE##*:}
+          token=$(curl -fsSG --data-urlencode 'service=registry.docker.io' --data-urlencode "scope=repository:$repository:pull" https://auth.docker.io/token | jq -er .token)
+          status=$(curl -sSI -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' "https://registry-1.docker.io/v2/$repository/manifests/$tag")
+          if [[ "$status" != 404 ]]; then
+            echo "Cannot confirm the tag is free (HTTP $status): $IMAGE" >&2
+            exit 1
+          fi
+          docker buildx build --platform linux/amd64 --tag "$IMAGE" --push .
+
+  public-check:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Check the published image using the README commands
+        shell: bash
+        env:
+          SCREENSHOTS: ${{ runner.temp }}/lab7
+          BACKUP_CHECK: 1
+        run: |
+          cd "$RUNNER_TEMP"
+          git clone -b lab7 https://github.com/RAGNARYOK73/project-idea-finder
+          cd project-idea-finder
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          trap 'docker compose down -v' EXIT
+          docker compose up -d
+          bash .github/scripts/check-lab7.sh
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: lab7-published
+          path: ${{ runner.temp }}/lab7/*.png
+          if-no-files-found: error

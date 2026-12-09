@@ -443,6 +443,51 @@ a:not(.button):not(.cover-link) {
     font-weight: 650;
 }
 
+.history-filters {
+    display: grid;
+    grid-template-columns: minmax(12rem, 2fr) minmax(10rem, 1fr) auto;
+    align-items: end;
+    gap: 0.9rem;
+    margin-block-end: 1.25rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.65rem;
+    background: var(--tint);
+}
+
+.history-filters label {
+    display: block;
+    margin-block-end: 0.3rem;
+    font-weight: 650;
+}
+
+.history-filters .button {
+    margin: 0;
+}
+
+.history-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    justify-content: space-between;
+    margin-block-end: 0.75rem;
+    color: var(--muted);
+}
+
+.history-status p {
+    margin: 0;
+}
+
+@media (max-width: 46rem) {
+    .history-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .history-filters .button {
+        justify-self: start;
+    }
+}
+
 .panel .empty-state, .notice[role="status"] {
     max-inline-size: 41rem;
     padding: 0.85rem 1rem;

@@ -3,6 +3,28 @@
 {% block content %}
 <section class="panel">
     <h1 class="display-title">Сохранённые анкеты</h1>
+    <form class="history-filters" method="get" action="{{ url_for('survey_history') }}" aria-label="Поиск и фильтрация анкет">
+        <div>
+            <label for="survey-search">Поиск по интересу</label>
+            <input class="form-control" id="survey-search" name="q" type="search" value="{{ query }}" maxlength="400">
+        </div>
+        <div>
+            <label for="survey-timeframe">Срок реализации</label>
+            <select class="form-select" id="survey-timeframe" name="timeframe">
+                <option value="">Любой срок</option>
+                {% for value, label in timeframes.items() %}
+                <option value="{{ value }}"{% if value == timeframe %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="button" type="submit">Найти анкеты</button>
+    </form>
+    {% if query or timeframe %}
+    <div class="history-status">
+        <p>Найдено анкет — {{ surveys|length }}</p>
+        <a href="{{ url_for('survey_history') }}">Сбросить фильтры</a>
+    </div>
+    {% endif %}
     {% if surveys %}
     <ul class="survey-list list-group">
         {% for survey in surveys %}
@@ -13,6 +35,8 @@
         </li>
         {% endfor %}
     </ul>
+    {% elif query or timeframe %}
+    <p class="empty-state alert">Подходящих анкет нет. Измени запрос или выбери другой срок.</p>
     {% else %}
     <p class="empty-state alert">Список пока пуст. Заполни анкету, чтобы сохранить свои ответы.</p>
     {% endif %}
