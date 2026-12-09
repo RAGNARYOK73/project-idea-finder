@@ -69,7 +69,6 @@ grep -Fq 'Новое' <<< "$notifications"
 if [[ -n "${SCREENSHOTS:-}" ]]; then
     capture search "$base/surveys?q=%D0%BA%D0%BE%D1%84%D0%B5&timeframe=month"
     capture survey "$card"
-    capture notifications "$base/notifications"
 fi
 curl -fsS -d '' -o /dev/null "$base/notifications/1/read"
 notifications=$(curl -fsS "$base/notifications")
