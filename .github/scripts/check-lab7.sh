@@ -57,9 +57,10 @@ grep -Fq 'Подходящих анкет нет' <<< "$literal"
 
 rejected=$(curl -sS -d '' -o /dev/null -w '%{redirect_url}' "$base/surveys/new")
 [[ "$rejected" == "$base/surveys/error?"* ]]
-code=$(curl -sS -o "$RUNNER_TEMP/lab7-rejection.html" -w '%{http_code}' "$rejected")
+code=$(curl -sS -o /dev/null -w '%{http_code}' "$rejected")
 [[ "$code" == 422 ]]
-grep -Fq 'Выберите цель проекта' "$RUNNER_TEMP/lab7-rejection.html"
+rejection=$(curl -sS "$rejected")
+grep -Fq 'Выберите цель проекта' <<< "$rejection"
 history=$(curl -fsS "$base/surveys")
 [[ "$(grep -c 'class="list-group-item"' <<< "$history")" == 3 ]]
 

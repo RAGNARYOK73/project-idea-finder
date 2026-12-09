@@ -61,19 +61,27 @@ jobs:
       - name: Publish the new image once
         shell: bash
         run: |
-          if docker buildx imagetools inspect "$IMAGE" > /dev/null 2>&1; then
-            echo "Image tag already exists: $IMAGE" >&2
+          repository=${IMAGE%:*}
+          tag=${IMAGE##*:}
+          token=$(curl -fsSG --data-urlencode 'service=registry.docker.io' --data-urlencode "scope=repository:$repository:pull" https://auth.docker.io/token | jq -er .token)
+          status=$(curl -sSI -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' "https://registry-1.docker.io/v2/$repository/manifests/$tag")
+          if [[ "$status" != 404 ]]; then
+            echo "Cannot confirm the tag is free (HTTP $status): $IMAGE" >&2
             exit 1
           fi
           docker buildx build --platform linux/amd64 --tag "$IMAGE" --push .
 
+  public-check:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
       - name: Check the published image using the README commands
         shell: bash
         env:
           SCREENSHOTS: ${{ runner.temp }}/lab7
           BACKUP_CHECK: 1
         run: |
-          docker logout
           cd "$RUNNER_TEMP"
           git clone -b lab7 https://github.com/RAGNARYOK73/project-idea-finder
           cd project-idea-finder
